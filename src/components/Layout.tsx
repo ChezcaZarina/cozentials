@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-
+import { supabase } from '../lib/supabase'
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/menu', label: 'Today’s Menu' },
@@ -18,6 +18,7 @@ export default function Layout() {
           Cozentials
         </div>
         {links.map((l) => (
+          
           <NavLink
             key={l.to}
             to={l.to}
@@ -33,6 +34,12 @@ export default function Layout() {
             {l.label}
           </NavLink>
         ))}
+        <button
+  onClick={() => supabase.auth.signOut()}
+  className="mt-auto rounded-xl px-3 py-3 text-left text-[15px] font-medium text-muted hover:bg-cream/5 hover:text-cream"
+>
+  Sign out
+</button>
       </aside>
       <main className="flex-1 p-10">
         <Outlet />
