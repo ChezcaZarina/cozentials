@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-espresso: #17100D;
+  --color-cream: #F3E7D8;
+  --color-gold: #E8B86D;
+  --color-muted: #B8A794;
+  --font-display: "Fraunces", serif;
+  --font-sans: "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-espresso);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+}
