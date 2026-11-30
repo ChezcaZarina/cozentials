@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import PageHeader from '../components/PageHeader'
 import { btnCls, cardCls, inputCls, labelCls, pillCls } from '../components/ui'
@@ -23,6 +24,7 @@ const BADGE: Record<Priority, string> = {
   medium: 'bg-gold/20 text-gold',
   low: 'bg-cream/10 text-muted',
 }
+const field = `${inputCls} h-12`
 
 function countdown(due: string | null) {
   if (!due) return ''
@@ -41,6 +43,7 @@ function byDateThenPriority(a: Task, b: Task) {
 }
 
 export default function Menu() {
+  const titleRef = useRef<HTMLInputElement>(null)
   const [tasks, setTasks] = useState<Task[]>([])
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
@@ -97,7 +100,7 @@ export default function Menu() {
     setCategory(t.category ?? '')
     setPriority(t.priority)
     setEditingId(t.id)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    titleRef.current?.focus()
   }
 
   async function toggle(t: Task) {
@@ -119,30 +122,40 @@ export default function Menu() {
   const percent = tasks.length === 0 ? 0 : Math.round((done.length / tasks.length) * 100)
 
   function section(label: string, color: string, items: Task[], empty: string) {
+    if (items.length === 0) {
+      return (
+        <div className='flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-cream/10 px-6 py-4 text-sm'>
+          <span className={`text-[13px] font-semibold uppercase tracking-widest ${color}`}>{label}</span>
+          <span className='text-muted'>{empty}</span>
+        </div>
+      )
+    }
     return (
       <div className={cardCls}>
-        <h2 className={`mb-3 text-[13px] font-semibold uppercase tracking-widest ${color}`}>{label}</h2>
-        {items.length === 0 && <p className='text-sm text-muted'>{empty}</p>}
+        <h2 className={`mb-2 text-[13px] font-semibold uppercase tracking-widest ${color}`}>{label}</h2>
         {items.map((t) => (
-          <div key={t.id} className='flex flex-wrap items-center gap-3 border-b border-cream/10 py-3 last:border-0'>
+          <div key={t.id} className='flex flex-wrap items-center gap-4 border-b border-cream/10 py-4 last:border-0'>
             <input
               type='checkbox'
               checked={t.done}
               onChange={() => toggle(t)}
               aria-label={`Mark ${t.title} as done`}
-              className='size-[18px] accent-gold'
+              className='size-5 accent-gold'
             />
             <div className='min-w-0 flex-1'>
-              <p className={t.done ? 'text-muted line-through' : ''}>{t.title}</p>
-              <p className={`text-xs ${label === 'Missing' ? 'text-[#E8916E]' : 'text-muted'}`}>
+              <p className={`text-[15px] ${t.done ? 'text-muted line-through' : ''}`}>{t.title}</p>
+              <p className={`mt-0.5 text-xs ${label === 'Missing' ? 'text-[#E8916E]' : 'text-muted'}`}>
                 {[t.category, countdown(t.due_date)].filter(Boolean).join(' · ')}
               </p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${BADGE[t.priority]}`}>
               {t.priority}
             </span>
-            <button onClick={() => startEdit(t)} className='text-sm text-muted hover:text-cream'>Edit</button>
-            <button onClick={() => remove(t)} aria-label={`Delete ${t.title}`} className='px-1 text-muted hover:text-cream'>✕</button>
+            <div className='flex items-center gap-4 text-sm'>
+              {!t.done && <Link to={`/brew?task=${t.id}`} className='text-gold'>Focus</Link>}
+              <button onClick={() => startEdit(t)} className='text-muted hover:text-cream'>Edit</button>
+              <button onClick={() => remove(t)} aria-label={`Delete ${t.title}`} className='text-muted hover:text-cream'>✕</button>
+            </div>
           </div>
         ))}
       </div>
@@ -150,40 +163,67 @@ export default function Menu() {
   }
 
   return (
-    <div className='flex max-w-4xl flex-col gap-6'>
-      <PageHeader title='Tasks' subtitle='Today’s Menu · Add a task and its due date. We’ll sort the rest.' />
+    <div className='flex max-w-6xl flex-col gap-6'>
+      <PageHeader title='Tasks' subtitle='Your deadlines, plans, and everything in between.' />
 
-      <div className={cardCls}>
-        <div className='mb-2 flex items-end justify-between'>
-          <p className={`${labelCls} mb-0`}>Progress</p>
-          <p className='text-sm text-muted'>{done.length} of {tasks.length} done</p>
+      <div className='grid items-start gap-6 lg:grid-cols-[1fr_340px]'>
+        <div className='flex flex-col gap-4'>
+          {tasks.length === 0 ? (
+            <div className={`${cardCls} py-14 text-center`}>
+              <p className='font-display text-2xl'>Nothing on the menu yet.</p>
+              <p className='mt-1 text-muted'>Add your first task and we’ll sort the rest.</p>
+              <button className={`${btnCls} mt-6`} onClick={() => titleRef.current?.focus()}>
+                Add your first task
+              </button>
+            </div>
+          ) : (
+            <>
+              {section('Missing', 'text-[#E8916E]', missing, 'Nothing missing. You’re on top of it.')}
+              {section('Upcoming', 'text-muted', upcoming, 'Nothing upcoming.')}
+              {section('Done', 'text-[#A8CBA8]', done, 'Finished tasks will show up here.')}
+            </>
+          )}
         </div>
-        <div className='h-2 rounded bg-cream/10'>
-          <div className='h-2 rounded bg-gold transition-all' style={{ width: `${percent}%` }} />
+
+        <div className='order-first flex flex-col gap-6 lg:sticky lg:top-10 lg:order-none'>
+          <div className={cardCls}>
+            <p className={labelCls}>Progress</p>
+            {tasks.length === 0 ? (
+              <p className='text-sm text-muted'>No progress to track yet.</p>
+            ) : (
+              <>
+                <div className='mb-3 flex items-end justify-between'>
+                  <p className='font-display text-5xl text-gold'>{percent}%</p>
+                  <p className='text-sm text-muted'>{done.length} of {tasks.length} done</p>
+                </div>
+                <div className='h-2 rounded bg-cream/10'>
+                  <div className='h-2 rounded bg-gold transition-all' style={{ width: `${percent}%` }} />
+                </div>
+              </>
+            )}
+          </div>
+
+          <form onSubmit={submit} className={`${cardCls} flex flex-col gap-3`}>
+            <p className={labelCls}>{editingId ? 'Edit task' : 'New task'}</p>
+            <input ref={titleRef} className={field} aria-label='Task name' placeholder='Task name' value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input className={field} type='date' aria-label='Due date' value={due} onChange={(e) => setDue(e.target.value)} />
+            <select className={field} aria-label='Category' value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value=''>No category</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select className={field} aria-label='Priority' value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+              <option value='low'>Low priority</option>
+              <option value='medium'>Medium priority</option>
+              <option value='high'>High priority</option>
+            </select>
+            <div className='mt-1 flex gap-3'>
+              <button className={`${btnCls} h-12`}>{editingId ? 'Update task' : 'Add task'}</button>
+              {editingId && <button type='button' className={`${pillCls} h-12`} onClick={resetForm}>Cancel</button>}
+            </div>
+            {error && <p className='text-sm text-[#E8916E]'>{error}</p>}
+          </form>
         </div>
       </div>
-
-      <form onSubmit={submit} className='flex flex-wrap gap-3'>
-        <input className={`${inputCls} min-w-48 flex-[2]`} aria-label='Task name' placeholder='Task name' value={title} onChange={(e) => setTitle(e.target.value)} />
-        <input className={`${inputCls} w-auto`} type='date' aria-label='Due date' value={due} onChange={(e) => setDue(e.target.value)} />
-        <select className={`${inputCls} w-auto`} aria-label='Category' value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value=''>No category</option>
-          {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select className={`${inputCls} w-auto`} aria-label='Priority' value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
-          <option value='low'>Low priority</option>
-          <option value='medium'>Medium priority</option>
-          <option value='high'>High priority</option>
-        </select>
-        <button className={btnCls}>{editingId ? 'Update task' : 'Add task'}</button>
-        {editingId && <button type='button' className={pillCls} onClick={resetForm}>Cancel</button>}
-      </form>
-
-      {error && <p className='text-sm text-[#E8916E]'>{error}</p>}
-
-      {section('Missing', 'text-[#E8916E]', missing, 'Nothing missing. You’re on top of it.')}
-      {section('Upcoming', 'text-muted', upcoming, 'Nothing upcoming. Add a task above to get started.')}
-      {section('Done', 'text-[#A8CBA8]', done, 'Finished tasks will show up here.')}
     </div>
   )
 }

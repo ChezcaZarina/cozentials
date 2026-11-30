@@ -1,7 +1,9 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import Ambience from './Ambience'
+import { motion } from 'framer-motion'
+import Backdrop from './Backdrop'
 
 type NavItem = { to: string; label: string; d: string; end?: boolean }
 
@@ -37,11 +39,13 @@ const mobileCls = ({ isActive }: { isActive: boolean }) =>
 
 export default function Layout() {
   const { session } = useAuth()
+    const location = useLocation()
   const meta = session?.user.user_metadata as { display_name?: string } | undefined
   const name = meta?.display_name || session?.user.email?.split('@')[0] || 'Student'
 
   return (
-    <div className='flex min-h-screen'>
+       <div className='flex min-h-screen'>
+      <Backdrop />
       <aside className='sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-1 border-r border-cream/10 bg-cream/5 p-4 md:flex'>
         <div className='px-3 pb-6 font-display text-2xl font-semibold text-gold'>Cozentials</div>
 
@@ -70,7 +74,14 @@ export default function Layout() {
       </aside>
 
       <main className='min-w-0 flex-1 p-6 pb-24 md:p-10'>
-        <Outlet />
+                <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
 
       <nav className='fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-cream/10 bg-espresso/95 p-2 md:hidden'>

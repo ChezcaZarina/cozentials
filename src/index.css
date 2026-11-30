@@ -15,3 +15,19 @@ body {
   color: var(--color-cream);
   font-family: var(--font-sans);
 }
+
+@keyframes steam {
+  0% { opacity: 0.2; transform: translateY(6px); }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.2; transform: translateY(-6px); }
+}
+
+.steam {
+  animation: steam 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation: none;
+  }
+}

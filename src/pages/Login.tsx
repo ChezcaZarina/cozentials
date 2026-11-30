@@ -7,7 +7,7 @@ import { btnCls, inputCls } from '../components/ui'
 function Cup() {
   return (
     <svg width='220' height='220' viewBox='0 0 132 132' fill='none' strokeLinecap='round' aria-hidden='true'>
-      <path d='M48 44c-6-8 6-12 0-20M60 44c-6-8 6-12 0-20M72 44c-6-8 6-12 0-20' stroke='#E8B86D' strokeWidth='3' opacity='.6' />
+          <path className='steam' d='M48 44c-6-8 6-12 0-20M60 44c-6-8 6-12 0-20M72 44c-6-8 6-12 0-20' stroke='#E8B86D' strokeWidth='3' opacity='.6' />
       <path d='M30 70h60v14a24 24 0 0 1-24 24H54a24 24 0 0 1-24-24z' fill='#E8B86D' opacity='.85' />
       <path d='M30 56h60v28a24 24 0 0 1-24 24H54a24 24 0 0 1-24-24zM90 62h6a10 10 0 0 1 0 20h-8M22 116h76' stroke='#F3E7D8' strokeWidth='3' />
     </svg>

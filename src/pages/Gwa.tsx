@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader'
 import { btnCls, cardCls, inputCls, labelCls, pillCls } from '../components/ui'
 
 type Row = { id: string; name: string; units: string; grade: string }
-type Rec = { id: string; program: string | null; year_level: string | null; semester: string | null; gwa: number }
+type Rec = { id: string; program: string | null; year_level: string | null; semester: string | null; gwa: number; total_units: number }
 type Result = { gwa: string; units: number; count: number; scale: string }
 
 const newRow = (): Row => ({ id: crypto.randomUUID(), name: '', units: '', grade: '' })
@@ -36,7 +36,7 @@ export default function Gwa() {
   async function loadHistory() {
     const { data } = await supabase
       .from('gwa_records')
-      .select('id, program, year_level, semester, gwa')
+           .select('id, program, year_level, semester, gwa, total_units')
       .order('created_at', { ascending: false })
       .limit(20)
     setHistory(data ?? [])
@@ -96,7 +96,7 @@ export default function Gwa() {
   }
 
   return (
-    <div className='flex max-w-5xl flex-col gap-6'>
+    <div className='flex max-w-6xl flex-col gap-6'>
       <PageHeader title='GWA Calculator' subtitle='Enter your grades and units. We’ll weigh them for you.' />
 
       <div className='grid gap-6 lg:grid-cols-[1.4fr_1fr]'>
@@ -137,16 +137,26 @@ export default function Gwa() {
           </div>
         </div>
 
-        <div className={`${cardCls} flex flex-col justify-center gap-2 text-center`}>
+                <div className={`${cardCls} flex flex-col justify-center gap-4 bg-gradient-to-br from-gold/15 to-cream/5 text-center`}>
           {result ? (
             <>
-              <p className={`${labelCls} mb-0`}>Your GWA</p>
+              <p className={`${labelCls} mb-0`}>Semester result</p>
               <p className='font-display text-8xl leading-none text-gold'>{result.gwa}</p>
-              <p className='text-sm text-muted'>{result.count} subjects · {result.units} units</p>
-              <p className='mt-4 font-display text-xl leading-snug'>{motivation(Number(result.gwa), result.scale)}</p>
+              <p className='text-sm text-muted'>Your computed GWA</p>
+              <div className='grid grid-cols-2 gap-3 border-t border-cream/10 pt-4'>
+                <div>
+                  <p className='font-display text-3xl'>{result.count}</p>
+                  <p className='text-xs uppercase tracking-widest text-muted'>Subjects</p>
+                </div>
+                <div>
+                  <p className='font-display text-3xl'>{result.units}</p>
+                  <p className='text-xs uppercase tracking-widest text-muted'>Units</p>
+                </div>
+              </div>
+              <p className='font-display text-xl leading-snug'>{motivation(Number(result.gwa), result.scale)}</p>
             </>
           ) : (
-            <p className='text-muted'>Your GWA will show up here.</p>
+            <p className='text-muted'>Fill in your subjects, then press Calculate. Your result will appear here.</p>
           )}
         </div>
       </div>
@@ -154,10 +164,15 @@ export default function Gwa() {
       <div className={cardCls}>
         <p className={labelCls}>History</p>
         {history.length === 0 && <p className='text-sm text-muted'>No past calculations yet.</p>}
-        {history.map((h) => (
-          <div key={h.id} className='flex items-center gap-3 border-b border-cream/10 py-3 last:border-0'>
-            <span>{h.program ?? '—'}, {h.year_level ?? '—'} · {h.semester ?? '—'}</span>
-            <span className='ml-auto font-semibold text-gold'>{Number(h.gwa).toFixed(2)}</span>
+                {history.map((h) => (
+          <div key={h.id} className='flex items-center gap-4 border-b border-cream/10 py-4 last:border-0'>
+            <span className='grid size-14 place-items-center rounded-xl bg-gold/15 font-display text-xl text-gold'>
+              {Number(h.gwa).toFixed(2)}
+            </span>
+            <div className='min-w-0 flex-1'>
+              <p className='font-semibold'>{h.program ?? '—'}</p>
+              <p className='text-sm text-muted'>{h.year_level ?? '—'} · {h.semester ?? '—'} · {Number(h.total_units)} units</p>
+            </div>
             <button aria-label='Delete record' onClick={() => removeRecord(h.id)} className='px-2 text-muted hover:text-cream'>✕</button>
           </div>
         ))}
