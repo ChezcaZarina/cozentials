@@ -1,0 +1,5 @@
+export const inputCls = 'w-full rounded-xl border border-cream/15 bg-cream/5 px-4 py-3 text-cream placeholder:text-muted'
+export const cardCls = 'rounded-2xl border border-cream/10 bg-cream/5 p-6'
+export const btnCls = 'rounded-full bg-gold px-6 py-3 font-semibold text-espresso disabled:opacity-60'
+export const pillCls = 'rounded-full border border-cream/15 px-5 py-2.5 text-sm font-semibold text-muted hover:text-cream disabled:opacity-50'
+export const labelCls = 'mb-3 text-[13px] font-semibold uppercase tracking-widest text-muted'
